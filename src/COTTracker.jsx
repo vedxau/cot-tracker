@@ -374,11 +374,17 @@ export default function COTTracker() {
   };
 
   // Render Helpers
-  const renderMetricCard = (title, value, color, changeVal, invertChange = false) => {
-    const isPositive = invertChange ? changeVal < 0 : changeVal > 0;
-    const isNegative = invertChange ? changeVal > 0 : changeVal < 0;
-    const arrow = isPositive ? '▲' : (isNegative ? '▼' : '−');
-    const changeColor = isPositive ? 'var(--gold)' : (isNegative ? 'var(--red)' : 'var(--muted)');
+  const renderMetricCard = (title, value, color, changeVal, invertColors = false) => {
+    const isIncrease = changeVal > 0;
+    const isDecrease = changeVal < 0;
+    const arrow = isIncrease ? '▲' : (isDecrease ? '▼' : '−');
+    
+    let changeColor = 'var(--muted)';
+    if (isIncrease) {
+      changeColor = invertColors ? 'var(--red)' : 'var(--gold)';
+    } else if (isDecrease) {
+      changeColor = invertColors ? 'var(--gold)' : 'var(--red)';
+    }
 
     return (
       <div className="card-base fade-up delay-1" style={{ padding: '20px' }}>
@@ -412,7 +418,7 @@ export default function COTTracker() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '16px' }}>
           {renderMetricCard('COMM. NET SHORT', metrics.latest.commNet, 'var(--red)', metrics.change)}
           {renderMetricCard('COMM. SHORTS GROSS', metrics.latest.commShort, 'var(--text)', 
-            metrics.latest.commShort - metrics.prev.commShort, true)} // inverted coloring
+            metrics.latest.commShort - metrics.prev.commShort, true)}
           {renderMetricCard('MM NET LONG', metrics.latest.mmNet, 'var(--blue)')}
           {renderMetricCard('OPEN INTEREST', metrics.latest.oi, 'var(--text)')}
         </div>
