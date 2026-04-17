@@ -258,6 +258,7 @@ export default function COTTracker() {
 
   const [aiLoading, setAiLoading] = useState(false);
   const [aiText, setAiText] = useState('');
+
   const [copied, setCopied] = useState(false);
 
   // Sync theme
@@ -352,7 +353,6 @@ export default function COTTracker() {
     setAiLoading(true);
     setAiText('');
     try {
-      // Call our secure Vercel Serverless Function instead of Anthropic directly
       const response = await fetch('/api/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -365,9 +365,9 @@ export default function COTTracker() {
         throw new Error(data.error || `API Error: ${response.status}`);
       }
       
-      setAiText(data.content[0].text);
+      setAiText(data.text);
     } catch (err) {
-      setAiText(`[AI ANALYSIS FAILED] ${err.message}\nMake sure your ANTHROPIC_API_KEY is configured in Vercel.`);
+      setAiText(`[AI ANALYSIS FAILED] ${err.message}\nMake sure your GEMINI_API_KEY is configured in Vercel.`);
     } finally {
       setAiLoading(false);
     }
@@ -630,7 +630,7 @@ export default function COTTracker() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <div className="pulse-dot"></div>
-                    <div className="uppercase-wide" style={{ fontSize: '12px', color: 'var(--gold)' }}>AI ANALYSIS</div>
+                    <div className="uppercase-wide" style={{ fontSize: '12px', color: 'var(--blue)' }}>GEMINI AI ANALYSIS</div>
                   </div>
                   <button onClick={runAiAnalysis} disabled={aiLoading} className="btn-outline" style={{ fontSize: '10px', padding: '4px 12px' }}>
                     {aiLoading ? 'ANALYZING...' : 'RUN AI ANALYSIS'}

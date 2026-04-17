@@ -7,35 +7,34 @@ export default async function handler(req, res) {
   const { logData } = req.body;
 
   try {
-    const prompt = "You are a professional commodity futures analyst specialising in COT data for GOLD and SILVER on COMEX. Analyse the weekly COT data. Identify the stage of commercials' positioning cycle, comment on whether a bottom is forming, highlight divergences, and give a concise swing-trade bias. Be direct and technical. Plain text only, no markdown.";
+    const prompt = "You are a professional commodity futures analyst specialising in COT data for GOLD and SILVER on COMEX. Analyse the weekly COT data. Identify the stage of commercials' positioning cycle, comment on whether a bottom is forming, highlight divergences, and give a concise swing-trade bias. Be direct and technical. Plain text only, no markdown.\n\nHere is the data:\n" + logData;
 
-    // Make the request to Anthropic from the secure server environment
-    const anthropicResponse = await fetch('https://api.anthropic.com/v1/messages', {
+    // Make the request to Gemini API
+    const geminiResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'anthropic-version': '2023-06-01',
-        // The API Key is pulled securely from Vercel's Environment Variables
-        'x-api-key': process.env.ANTHROPIC_API_KEY
       },
       body: JSON.stringify({
-        model: 'claude-3-5-sonnet-20240620',
-        max_tokens: 1000,
-        system: prompt,
-        messages: [{ role: 'user', content: logData }]
+        contents: [{
+          parts: [{ text: prompt }]
+        }]
       })
     });
 
-    const data = await anthropicResponse.json();
+    const data = await geminiResponse.json();
 
-    if (!anthropicResponse.ok) {
-      return res.status(anthropicResponse.status).json({ 
-        error: data.error?.message || 'Error connecting to Anthropic' 
+    if (!geminiResponse.ok) {
+      return res.status(geminiResponse.status).json({ 
+        error: data.error?.message || 'Error connecting to Gemini' 
       });
     }
 
+    // Extract text from Gemini response structure
+    const textOutput = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No analysis generated.';
+
     // Send the safe response back to the frontend
-    res.status(200).json(data);
+    res.status(200).json({ text: textOutput });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Internal Server Error' });
